@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <title>Kinzo – Finanzas Personales</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800;900&family=Geist+Mono:wght@300;400;500&display=swap"
+        rel="stylesheet">
+    
+</head>
+
+<body>
+
+    <div id="auth-screen">
+        <div class="auth-wrap">
+            <div class="kinzo-logotype">
+                <div class="kinzo-mark">🌿</div>
+                <h1>kin<span>zo</span></h1>
+                <p>Tus finanzas, bajo control total</p>
+            </div>
+            <div class="auth-card">
+                <div class="auth-seg">
+                    <button class="active" id="tab-login" onclick="authTab('login')">Iniciar sesión</button>
+                    <button id="tab-reg" onclick="authTab('reg')">Crear cuenta</button>
+                </div>
+                <div id="form-login">
+                    <div class="auth-field">
+                        <label>Correo electrónico</label>
+                        <input type="email" id="l-email" value="demo@kinzo.co" placeholder="hola@kinzo.co">
+                    </div>
+                    <div class="auth-field">
+                        <label>Contraseña</label>
+                        <input type="password" id="l-pass" value="123456" placeholder="••••••••">
+                    </div>
+                    <button class="btn-kinzo" onclick="doLogin()">Entrar →</button>
+                </div>
+                <div id="form-reg" style="display:none">
+                    <div class="auth-field">
+                        <label>Nombre completo</label>
+                        <input type="text" id="r-name" placeholder="Tu nombre">
+                    </div>
+                    <div class="auth-field">
+                        <label>Correo electrónico</label>
+                        <input type="email" id="r-email" placeholder="hola@kinzo.co">
+                    </div>
+                    <div class="auth-field">
+                        <label>Contraseña</label>
+                        <input type="password" id="r-pass" placeholder="••••••••">
+                    </div>
+                    <button class="btn-kinzo" onclick="doRegister()">Crear cuenta →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="app">
+        <aside class="sidebar">
+            <div class="sb-logo">
+                <div class="sb-mark">🌿</div>
+                <span class="sb-logo-text">kin<span>zo</span></span>
+            </div>
+            <div class="sb-user">
+                <div class="sb-avatar" id="sb-av">K</div>
+                <div>
+                    <div class="sb-uname" id="sb-name">Usuario</div>
+                    <div class="sb-role">Cuenta personal</div>
+                </div>
+            </div>
+            <nav class="sb-nav">
+                <div class="sb-section">Principal</div>
+                <button class="sb-item active" onclick="go('dashboard', this)">
+                    <span class="sb-icon">◎</span> Dashboard
+                </button>
+                <button class="sb-item" onclick="go('historial', this)">
+                    <span class="sb-icon">≡</span> Historial
+                </button>
+                <button class="sb-item" onclick="go('reportes', this)">
+                    <span class="sb-icon">↗</span> Reportes
+                </button>
+                <div class="sb-section">Planificación</div>
+                <button class="sb-item" onclick="go('presupuesto', this)">
+                    <span class="sb-icon">◈</span> Presupuesto
+                    <span class="sb-badge" id="bud-badge" style="display:none">!</span>
+                </button>
+                <button class="sb-item" onclick="go('metas', this)">
+                    <span class="sb-icon">◎</span> Metas de ahorro
+                </button>
+                <div class="sb-section">Cuenta</div>
+                <button class="sb-item" onclick="go('perfil', this)">
+                    <span class="sb-icon">◉</span> Mi perfil
+                </button>
+            </nav>
+            <div class="sb-footer">
+                <button class="sb-logout" onclick="doLogout()">
+                    <span>→</span> Cerrar sesión
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <main class="main">
+
+            <!-- DASHBOARD -->
+            <div id="view-dashboard" class="view active">
+                <div class="ph">
+                    <div>
+                        <div class="ph-title">Hola, <span id="dash-fname">Usuario</span> 👋</div>
+                        <div class="ph-sub">Resumen de tus finanzas</div>
+                    </div>
+                    <button class="btn-add" onclick="openM('add-mov')">+ Nuevo movimiento</button>
+                </div>
+
+                <!-- Balance hero -->
+                <div class="balance-hero">
+                    <div class="balance-hero-label">Saldo total</div>
+                    <div class="balance-hero-val" id="hero-bal"><small>$</small><span>0</span></div>
+                    <div class="balance-hero-row">
+                        <div class="bhrow-item">
+                            <div class="bhrow-label">Ingresos del mes</div>
+                            <div class="bhrow-val pos" id="hero-inc">$0</div>
+                        </div>
+                        <div class="bhrow-item">
+                            <div class="bhrow-label">Gastos del mes</div>
+                            <div class="bhrow-val neg" id="hero-exp">$0</div>
+                        </div>
+                        <div class="bhrow-item">
+                            <div class="bhrow-label">Gastos hormiga</div>
+                            <div class="bhrow-val" id="hero-ant" style="color:var(--warn)">$0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats small -->
+                <div class="stat-grid">
+                    <div class="stat-card c1">
+                        <div class="stat-label">Movimientos</div>
+                        <div class="stat-val neu" id="st-count">0</div>
+                        <div class="stat-sub">registros totales</div>
+                    </div>
+                    <div class="stat-card c2">
+                        <div class="stat-label">Ingresos mes</div>
+                        <div class="stat-val up" id="st-inc">$0</div>
+                        <div class="stat-sub" id="st-inc-c">0 registros</div>
+                    </div>
+                    <div class="stat-card c3">
+                        <div class="stat-label">Gastos mes</div>
+                        <div class="stat-val down" id="st-exp">$0</div>
+                        <div class="stat-sub" id="st-exp-c">0 registros</div>
+                    </div>
+                    <div class="stat-card c4">
+                        <div class="stat-label">Gastos hormiga</div>
+                        <div class="stat-val warn" id="st-ant">$0</div>
+                        <div class="stat-sub" id="st-ant-c">0 detectados</div>
+                    </div>
+                </div>
+
+                <div class="layout-2">
+                    <div>
+                        <div class="k-card">
+                            <div class="k-card-title">Movimientos recientes <span>ver todos →</span></div>
+                            <div class="tx-list" id="dash-list">
+                                <div class="empty">
+                                    <div class="empty-ico">🌿</div>Sin movimientos aún
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="k-card" style="margin-bottom:18px">
+                            <div class="k-card-title">Ingresos vs Gastos</div>
+                            <div class="bar-chart" id="d-bar"></div>
+                            <div class="chart-legend">
+                                <span>
+                                    <div class="dot" style="background:var(--teal)"></div> Ingresos
+                                </span>
+                                <span>
+                                    <div class="dot" style="background:var(--danger)"></div> Gastos
+                                </span>
+                            </div>
+                        </div>
+                        <div class="k-card">
+                            <div class="k-card-title">Gastos por categoría</div>
+                            <div class="donut-wrap">
+                                <canvas id="d-donut" width="130" height="130" style="flex-shrink:0"></canvas>
+                                <div class="donut-legend" id="d-legend" style="flex:1"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HISTORIAL -->
+            <div id="view-historial" class="view">
+                <div class="ph">
+                    <div>
+                        <div class="ph-title">Historial</div>
+                        <div class="ph-sub">Todos tus ingresos y gastos</div>
+                    </div>
+                    <button class="btn-add" onclick="openM('add-mov')">+ Nuevo</button>
+                </div>
+                <div class="filters">
+                    <button class="f-btn active" onclick="setF('all', this)">Todos</button>
+                    <button class="f-btn" onclick="setF('income', this)">Ingresos</button>
+                    <button class="f-btn" onclick="setF('expense', this)">Gastos</button>
+                    <button class="f-btn" onclick="setF('ant', this)">🐜 Hormiga</button>
+                    <select class="f-select" id="f-cat" onchange="renderHist()">
+                        <option value="">Todas las categorías</option>
+                        <option>Salario</option>
+                        <option>Comida</option>
+                        <option>Transporte</option>
+                        <option>Entretenimiento</option>
+                        <option>Salud</option>
+                        <option>Ropa</option>
+                        <option>Educación</option>
+                        <option>Servicios</option>
+                        <option>Otros</option>
+                    </select>
+                    <input type="month" class="f-select" id="f-month" onchange="renderHist()" style="max-width:150px">
+                </div>
+                <div class="k-card">
+                    <div class="tx-list" id="hist-list">
+                        <div class="empty">
+                            <div class="empty-ico">📋</div>No hay movimientos
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REPORTES -->
+            <div id="view-reportes" class="view">
+                <div class="ph">
+                    <div>
+                        <div class="ph-title">Reportes</div>
+                        <div class="ph-sub">Análisis de tu comportamiento financiero</div>
+                    </div>
+                </div>
+                <div class="report-grid" id="r-cards"></div>
+                <div class="layout-2">
+                    <div class="k-card">
+                        <div class="k-card-title">Comparativo mensual</div>
+                        <div class="bar-chart" id="r-bar"></div>
+                        <div class="chart-legend">
+                            <span>
+                                <div class="dot" style="background:var(--teal)"></div> Ingresos
+                            </span>
+                            <span>
+                                <div class="dot" style="background:var(--danger)"></div> Gastos
+                            </span>
+                        </div>
+                    </div>
+                    <div class="k-card">
+                        <div class="k-card-title">Distribución gastos</div>
+                        <div class="donut-wrap">
+                            <canvas id="r-donut" width="130" height="130" style="flex-shrink:0"></canvas>
+                            <div class="donut-legend" id="r-legend" style="flex:1"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="k-card" style="margin-top:18px">
+                    <div class="k-card-title">Gastos hormiga detectados 🐜</div>
+                    <div class="tx-list" id="r-ant-list">
+                        <div class="empty">
+                            <div class="empty-ico">🐜</div>Sin gastos hormiga registrados
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PRESUPUESTO -->
+            <div id="view-presupuesto" class="view">
+                <div class="ph">
+                    <div>
+                        <div class="ph-title">Presupuesto</div>
+                        <div class="ph-sub">Límites de gasto por categoría</div>
+                    </div>
+                    <button class="btn-add" onclick="openM('add-bud')">+ Nuevo límite</button>
+                </div>
+                <div id="bud-list"></div>
+            </div>
+
+            <!-- METAS -->
+            <div id="view-metas" class="view">
+                <div class="ph">
+                    <div>
+                        <div class="ph-title">Metas de ahorro</div>
+                        <div class="ph-sub">Rastrea el progreso de tus objetivos</div>
+                    </div>
+                    <button class="btn-add" onclick="openM('add-goal')">+ Nueva meta</button>
+                </div>
+                <div id="goals-list"></div>
+            </div>
+
+            <!-- PERFIL -->
+            <div id="view-perfil" class="view">
+                <div class="ph">
+                    <div>
+                        <div class="ph-title">Mi perfil</div>
+                        <div class="ph-sub">Gestiona tu cuenta</div>
+                    </div>
+                </div>
+                <div class="layout-2">
+                    <div class="k-card">
+                        <div class="profile-avatar" id="prof-av">K</div>
+                        <div><label class="form-label">Nombre</label>
+                            <input type="text" class="form-input" id="prof-name">
+                        </div>
+                        <div><label class="form-label">Correo</label>
+                            <input type="email" class="form-input" id="prof-email">
+                        </div>
+                        <div><label class="form-label">Nueva contraseña</label>
+                            <input type="password" class="form-input" placeholder="Dejar en blanco para no cambiar">
+                        </div>
+                        <button class="btn-save" onclick="saveProf()" style="width:100%">Guardar cambios</button>
+                    </div>
+                    <div class="k-card">
+                        <div class="k-card-title">Estadísticas de cuenta</div>
+                        <div id="prof-stats"></div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Add movement -->
+    <div class="modal-bg" id="m-add-mov">
+        <div class="modal">
+            <div class="modal-title">Nuevo movimiento
+                <button class="modal-close" onclick="closeM('add-mov')">✕</button>
+            </div>
+            <div class="type-toggle">
+                <button class="type-btn inc active" id="tt-inc" onclick="setType('income')">📥 Ingreso</button>
+                <button class="type-btn exp" id="tt-exp" onclick="setType('expense')">📤 Gasto</button>
+            </div>
+            <label class="form-label">Monto (COP)</label>
+            <input type="number" class="form-input" id="m-amt" placeholder="0" min="0">
+            <label class="form-label">Descripción</label>
+            <input type="text" class="form-input" id="m-desc" placeholder="Ej: Almuerzo, Salario...">
+            <div class="form-row">
+                <div>
+                    <label class="form-label">Categoría</label>
+                    <select class="form-select" id="m-cat">
+                        <option>Salario</option>
+                        <option>Comida</option>
+                        <option>Transporte</option>
+                        <option>Entretenimiento</option>
+                        <option>Salud</option>
+                        <option>Ropa</option>
+                        <option>Educación</option>
+                        <option>Servicios</option>
+                        <option>Otros</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label">Fecha</label>
+                    <input type="date" class="form-input" id="m-date" style="margin-bottom:0">
+                </div>
+            </div>
+            <div id="ant-wrap" style="display:none;margin-top:10px">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--text3)">
+                    <input type="checkbox" id="m-ant" style="width:15px;height:15px;accent-color:var(--sea)">
+                    🐜 Marcar como gasto hormiga
+                </label>
+            </div>
+            <div class="modal-actions" style="margin-top:18px">
+                <button class="btn-cancel" onclick="closeM('add-mov')">Cancelar</button>
+                <button class="btn-save" onclick="saveMov()">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit movement -->
+    <div class="modal-bg" id="m-edit-mov">
+        <div class="modal">
+            <div class="modal-title">Editar movimiento
+                <button class="modal-close" onclick="closeM('edit-mov')">✕</button>
+            </div>
+            <label class="form-label">Monto (COP)</label>
+            <input type="number" class="form-input" id="e-amt">
+            <label class="form-label">Descripción</label>
+            <input type="text" class="form-input" id="e-desc">
+            <div class="form-row">
+                <div>
+                    <label class="form-label">Categoría</label>
+                    <select class="form-select" id="e-cat">
+                        <option>Salario</option>
+                        <option>Comida</option>
+                        <option>Transporte</option>
+                        <option>Entretenimiento</option>
+                        <option>Salud</option>
+                        <option>Ropa</option>
+                        <option>Educación</option>
+                        <option>Servicios</option>
+                        <option>Otros</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label">Fecha</label>
+                    <input type="date" class="form-input" id="e-date" style="margin-bottom:0">
+                </div>
+            </div>
+            <input type="hidden" id="e-id">
+            <div class="modal-actions" style="margin-top:18px">
+                <button class="btn-cancel" onclick="closeM('edit-mov')">Cancelar</button>
+                <button class="btn-save" onclick="updateMov()">Actualizar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add budget -->
+    <div class="modal-bg" id="m-add-bud">
+        <div class="modal">
+            <div class="modal-title">Nuevo presupuesto
+                <button class="modal-close" onclick="closeM('add-bud')">✕</button>
+            </div>
+            <label class="form-label">Categoría</label>
+            <select class="form-select" id="b-cat">
+                <option>Comida</option>
+                <option>Transporte</option>
+                <option>Entretenimiento</option>
+                <option>Salud</option>
+                <option>Ropa</option>
+                <option>Educación</option>
+                <option>Servicios</option>
+                <option>Otros</option>
+            </select>
+            <label class="form-label">Límite mensual (COP)</label>
+            <input type="number" class="form-input" id="b-lim" placeholder="0">
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeM('add-bud')">Cancelar</button>
+                <button class="btn-save" onclick="saveBud()">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add goal -->
+    <div class="modal-bg" id="m-add-goal">
+        <div class="modal">
+            <div class="modal-title">Nueva meta
+                <button class="modal-close" onclick="closeM('add-goal')">✕</button>
+            </div>
+            <label class="form-label">Nombre de la meta</label>
+            <input type="text" class="form-input" id="g-name" placeholder="Ej: Viaje, Laptop...">
+            <div class="form-row">
+                <div>
+                    <label class="form-label">Monto objetivo</label>
+                    <input type="number" class="form-input" id="g-target" placeholder="0" style="margin-bottom:0">
+                </div>
+                <div>
+                    <label class="form-label">Ya ahorrado</label>
+                    <input type="number" class="form-input" id="g-curr" placeholder="0" style="margin-bottom:0">
+                </div>
+            </div>
+            <label class="form-label" style="margin-top:14px">Fecha límite</label>
+            <input type="date" class="form-input" id="g-date">
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeM('add-goal')">Cancelar</button>
+                <button class="btn-save" onclick="saveGoal()">Crear meta</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <script src="main.js"></script>
+</body>
+</html>
